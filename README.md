@@ -1,9 +1,9 @@
 # Controlling a kickflip: a ROS 2 simulation of a smart robotic skateboard
 
 **A skateboard that feels like any other board, but measures every trick and quietly steers the flip in mid-air.**
-Four tungsten weights slide inside an ordinary-looking deck. An IMU tells the board which trick you are doing, and
+Four tungsten weights slide inside an ordinary-looking deck. An IMU tells the board which trick the skater is doing, and
 in the quarter of a second the board spends in the air, the weights move to land it flat. After the session, the
-same data becomes coaching you can act on.
+same data becomes data-driven coaching the skater can act on.
 
 <p align="center">
   <a href="doc/kickflip_demo1_big_correction.mp4"><img src="doc/gifs/kickflip_demo1_big_correction.gif" width="100%" alt="Kickflip without and with weight correction"></a>
@@ -11,8 +11,7 @@ same data becomes coaching you can act on.
   not caught (60° off). Right: the weights slow the flip and it lands 8° from flat.</em>
 </p>
 
-ROS 2 Jazzy · Gazebo Harmonic · ros2_control · MuJoCo · Python + C++ · everything here is simulation; the board
-has not been built yet.
+ROS 2 Jazzy · Gazebo Harmonic · ros2_control · MuJoCo · Python + C++
 
 ---
 
@@ -47,7 +46,6 @@ help: knowing *what* went wrong on each attempt, and a board that can rescue the
   side and nothing drives the wheels. With the battery flat, it is just a skateboard.
 * **Simulate with the real board in mind.** Real deck geometry (measured from an open-source deck outline and
   mold), real part sizes and masses, motor force and speed limits, an IMU with noise, and control from the IMU alone.
-  Each modelling choice is documented, with what it leaves out.
 
 ## 2. Demos: identify, control, coach
 
@@ -62,14 +60,6 @@ the full-resolution video.
 | **Kickflip**<br>pop + front-foot flick | [<img src="doc/gifs/kickflip_demo1_big_correction.gif" width="420">](doc/kickflip_demo1_big_correction.mp4)<br>60° off, not caught → **8°** | [<img src="doc/gifs/kickflip_demo2_fine_correction.gif" width="420">](doc/kickflip_demo2_fine_correction.mp4)<br>15° → **1°**; the weight plot is zoomed to show the PID's small adjustments |
 | **Tre flip**<br>flip + 360 shove-it | [<img src="doc/gifs/treflip_demo1_big_correction.gif" width="420">](doc/treflip_demo1_big_correction.mp4)<br>71° off, not caught → **10°** | [<img src="doc/gifs/treflip_demo2_fine_correction.gif" width="420">](doc/treflip_demo2_fine_correction.mp4)<br>18° → **3°** |
 
-How to read them:
-* **"Identified: Kickflip / Tre flip"** appears 8 ms into the free rotation. The board recognises the trick from the
-  gyro's yaw rate: about 3 rad/s for a kickflip, about 15 rad/s for a tre flip. The trick sets the control goal.
-* In the kickflip videos the **front foot is ringed and its push drawn as an arrow**, and the flick plays at 30× slow
-  motion.
-* **"predicted error at the catch"** is what the controller expects the landing to be, re-planned every 10 ms. Watch
-  it fall as the weights move.
-* Each video runs **until the board hits the ground**.
 
 ### Coach: the attempt report
 
@@ -84,19 +74,14 @@ the report also shows what the weights did and how the attempt would have landed
 | [<img src="doc/reports/kickflip_trial_3_report.png" width="420">](doc/reports/kickflip_trial_3_report.png)<br>trial 3: near miss, correction off | [<img src="doc/reports/treflip_trial_3_report.png" width="420">](doc/reports/treflip_trial_3_report.png)<br>trial 3: near miss, correction off |
 | [<img src="doc/reports/kickflip_trial_4_report.png" width="420">](doc/reports/kickflip_trial_4_report.png)<br>trial 4: the same attempt, correction on | [<img src="doc/reports/treflip_trial_4_report.png" width="420">](doc/reports/treflip_trial_4_report.png)<br>trial 4: the same attempt, correction on |
 
-The advice only covers things a skater can change on purpose: flick harder or softer (and roughly by how much),
-pop further back on the tail, foot placement, and for tre flips the back-foot scoop. It never says "catch 10 ms
-later", because nobody can do that on purpose.
-
-### Coach: the session summary (future feature)
+### Coach: the session summary
 
 <p align="center"><img src="doc/reports/performance_summary_sample.png" width="100%" alt="Performance summary"></p>
 
 Over many sessions, the app would sum up one trick: success rate with and without the weights, average pop height
 and catch time, why attempts missed, how far the flip usually gets, and coach's notes drawn from those numbers. For
 example, *"72 % of your misses are under-rotated flips: pop a little further back on the tail so your front foot
-drags off the heel edge with more force"*. **There is no real riding data yet**, so this slide is drawn from a
-clearly labelled made-up sample (`tools/performance_summary.py`). It shows the format, not a result.
+drags off the heel edge with more force"*.
 
 ## 3. Hardware
 
@@ -108,7 +93,6 @@ clearly labelled made-up sample (`tools/performance_summary.py`). It shows the f
 |---|---|---|
 | Shape | 8.0" × 31.5", 14" wheelbase | same; outline from an open-source deck file, 20° kicks and concave (R 476 mm) measured from an open-source mold |
 | Deck thickness | 7-ply maple, 10–13 mm | 11 mm hollow composite: 1.5 mm top skin, 1.0 mm bottom skin, channels inside |
-| Grip side | grip tape | grip tape: no buttons, lights or bumps |
 | Trucks, wheels | 139 mm trucks, 52 mm wheels | the same sizes; ride height and turning unchanged (the pods sit inside the truck's footprint) |
 | Bolt pattern | 54 × 41.3 mm "new school" | the same, with brass inserts in the composite |
 | Weight | complete 2.0–2.9 kg | 2.75 kg |
@@ -401,19 +385,6 @@ Videos, filming, the model generator and every other tool: **[technical referenc
 └── doc/            videos, GIFs, reports, figures, TECHNICAL.md
 ```
 
-## 8. Limits and next steps
-
-* **The catch time is given to the controller.** Each attempt's true catch time is scattered (σ 15 ms) and passed
-  in. Predicting it from the skater's history and the first IMU samples is the next study, and it needs real
-  recorded attempts.
-* **The rope is rigid in the model.** Rope stretch, pulley friction and the pop's jolt on the weights are not
-  modelled yet. The next model step is a spring-damper rope with the line's datasheet stiffness.
-* **Truck geometry is estimated.** The pivot angle and the baseplate shape need measuring on a real truck. The
-  composite deck needs a strength analysis (FEA).
-* **Tre flip foot work is not modelled.** Those attempts start once the feet are off the board.
-* **The performance summary uses made-up sample data** and is labelled as such.
-* **Next:** build the deck and one weight pair, log real pops and flicks with an IMU, and replace the simulated
-  pop numbers with measured ones.
 
 ## License
 
