@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+<!--
+  Pop + flick world: gravity ON, ground plane, the PopFlick system (src/pop_flick_system.cpp) and a red
+  sphere that shows the front foot. Physics runs at 0.2 ms steps (5 kHz), like the MuJoCo study: the
+  foot's grip friction is a stiff force law and needs small steps. ros2_control still runs at 1 kHz.
+
+  Start an attempt (ROS 2):   ros2 run skateboard_sim run_attempt.py --solution best
+  or straight to Gazebo:      gz topic -t /pop_flick/attempt -m gz.msgs.StringMsg -p 'data: "vh=2.22 vz=-4.47 theta=-8.5 xs=0.257 ys=-0.080"'
+-->
+<sdf version="1.9">
+  <world name="pop_world">
+    <physics name="0.2ms" type="ignored">
+      <max_step_size>0.0002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <gravity>0 0 -9.81</gravity>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <plugin filename="PopFlick" name="skateboard_sim::PopFlick">
+      <model>skateboard</model>
+      <link>deck</link>
+      <foot_model>front_foot</foot_model>
+      <!-- foot: springy leg (N/m, N s/m), how far the commanded foot path may run into the deck (m),
+           friction smoothing speed (m/s) -->
+      <k_leg>5000</k_leg>
+      <c_leg>60</c_leg>
+      <max_press>0.15</max_press>
+      <v_eps>0.02</v_eps>
+      <!-- catch: the feet level the deck and stop the spin (1/s^2, 1/s: critically damped at 60 rad/s) if it is within catch_max_err (deg)
+           of flat at the catch time; they hold it for catch_hold (s) -->
+      <catch_kp>3600</catch_kp>
+      <catch_kd>120</catch_kd>
+      <catch_max_err>45</catch_max_err>
+      <catch_hold>0.6</catch_hold>
+      <settle>0.8</settle>
+      <publish_rate>1000</publish_rate>
+    </plugin>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.3 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+          <surface><friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+          <material>
+            <ambient>0.55 0.55 0.55 1</ambient>
+            <diffuse>0.65 0.65 0.65 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- the front foot (visual only; the plugin moves it and applies the foot force itself) -->
+    <model name="front_foot">
+      <pose>0 0 -2 0 0 0</pose>
+      <link name="foot">
+        <inertial>
+          <mass>0.01</mass>
+          <inertia><ixx>1e-6</ixx><iyy>1e-6</iyy><izz>1e-6</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <visual name="visual">
+          <geometry><sphere><radius>0.030</radius></sphere></geometry>
+          <material>
+            <ambient>0.93 0.27 0.28 1</ambient>
+            <diffuse>0.93 0.27 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

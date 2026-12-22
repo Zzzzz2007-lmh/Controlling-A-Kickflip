@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<!--
+  Moving tungsten weights, 4 x 112.5 g, each pair driven by ONE motor through a closed rope loop.
+
+  Roll pair (sideways, across the deck centre). The rail follows the concave, which is a circle of
+  radius R = 476.5 mm, so sliding along the rail is exactly a rotation about a line parallel to x at
+  height R above the deck centre. The joint is therefore a revolute about x placed at (0, 0, R):
+    q = 0                 weight centre 54.5 mm from the centreline (home, mid-travel)
+    q = roll_lower        22 mm from the centreline (fully IN)
+    q = roll_upper        87 mm from the centreline (fully OUT)
+  Arc length = R * q, so a rope speed of 1 m/s is 2.1 rad/s and a rope force F is a torque F * R.
+
+  Yaw pair (lengthwise, on the centreline between the truck bolts): prismatic along x,
+    q = 0 -> 133.5 mm from the centre, travel 55 -> 212 mm.
+
+  The second weight of each pair is a URDF mimic joint (rope loop = rigid coupling).
+  Effort limits are per weight: one 30 N motor drives a pair -> 15 N per weight (7.15 N m on the arc).
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="rope_force" value="15.0"/>
+  <xacro:property name="rope_speed" value="1.0"/>
+
+  <xacro:macro name="weights">
+    <!-- roll pair -->
+    <joint name="roll_weight_left_joint" type="revolute">
+      <parent link="deck"/>
+      <child link="roll_weight_left"/>
+      <origin xyz="0 0 ${concave_radius}" rpy="${roll_phi_home} 0 0"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="${roll_lower}" upper="${roll_upper}" effort="${rope_force * concave_radius}" velocity="${rope_speed / concave_radius}"/>
+      <dynamics damping="0.0" friction="0.0"/>
+    </joint>
+    <link name="roll_weight_left">
+      <visual>
+        <geometry><mesh filename="package://skateboard_sim/meshes/roll_weight.stl"/></geometry>
+        <material name="roll_red"/>
+      </visual>
+      <xacro:roll_weight_inertial/>
+    </link>
+
+    <joint name="roll_weight_right_joint" type="revolute">
+      <parent link="deck"/>
+      <child link="roll_weight_right"/>
+      <origin xyz="0 0 ${concave_radius}" rpy="${-roll_phi_home} 0 0"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="${-roll_upper}" upper="${-roll_lower}" effort="${rope_force * concave_radius}" velocity="${rope_speed / concave_radius}"/>
+      <dynamics damping="0.0" friction="0.0"/>
+      <mimic joint="roll_weight_left_joint" multiplier="-1.0" offset="0.0"/>
+    </joint>
+    <link name="roll_weight_right">
+      <visual>
+        <geometry><mesh filename="package://skateboard_sim/meshes/roll_weight.stl"/></geometry>
+        <material name="roll_red"/>
+      </visual>
+      <xacro:roll_weight_inertial/>
+    </link>
+
+    <!-- yaw pair -->
+    <joint name="yaw_weight_front_joint" type="prismatic">
+      <parent link="deck"/>
+      <child link="yaw_weight_front"/>
+      <origin xyz="${yaw_x_home} 0 0" rpy="0 0 0"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="${yaw_lower}" upper="${yaw_upper}" effort="${rope_force}" velocity="${rope_speed}"/>
+      <dynamics damping="0.0" friction="0.0"/>
+    </joint>
+    <link name="yaw_weight_front">
+      <visual>
+        <geometry><mesh filename="package://skateboard_sim/meshes/yaw_weight.stl"/></geometry>
+        <material name="yaw_blue"/>
+      </visual>
+      <xacro:yaw_weight_inertial/>
+    </link>
+
+    <joint name="yaw_weight_rear_joint" type="prismatic">
+      <parent link="deck"/>
+      <child link="yaw_weight_rear"/>
+      <origin xyz="${-yaw_x_home} 0 0" rpy="0 0 ${pi}"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="${yaw_lower}" upper="${yaw_upper}" effort="${rope_force}" velocity="${rope_speed}"/>
+      <dynamics damping="0.0" friction="0.0"/>
+      <mimic joint="yaw_weight_front_joint" multiplier="1.0" offset="0.0"/>
+    </joint>
+    <link name="yaw_weight_rear">
+      <visual>
+        <geometry><mesh filename="package://skateboard_sim/meshes/yaw_weight.stl"/></geometry>
+        <material name="yaw_blue"/>
+      </visual>
+      <xacro:yaw_weight_inertial/>
+    </link>
+  </xacro:macro>
+</robot>

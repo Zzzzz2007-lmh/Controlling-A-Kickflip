@@ -1,0 +1,115 @@
+<?xml version="1.0"?>
+<!--
+  Truck: Independent 139 class geometry (8.0" axle, 139 mm hanger, 55 mm baseplate-to-axle height),
+  custom hollow version. The kingpin boss (the block under the bushings) is extended inboard into a
+  housing that holds the motor + battery pod:
+     brushless gearmotor (vertical, its shaft goes up through the deck's bottom skin to the drive pulley),
+     1S LiPo, motor driver + MCU.
+  Truck total 0.370 kg (housing 75 g, pod contents 90 g, kingpin set 20 g, bolts + nuts 20 g,
+  hanger + axle + nuts 150 g, bushings 15 g). ESTIMATE: pivot angle 50 deg and the exact boss/pivot
+  positions are not published; replace with measurements of a real truck.
+
+  The hanger is fixed to the baseplate here (no steering) - turning does not matter for flip tricks.
+  To add steering later, replace hanger_joint with a revolute joint about the pivot axis.
+
+  Parameters:
+    prefix    front / rear
+    sign      +1 for the front truck, -1 for the rear (the part is rotated 180 deg about z)
+    pos_side  name of the wheel on the truck's +y side (left for front, right for rear)
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="truck" params="prefix sign pos_side neg_side">
+    <joint name="${prefix}_truck_mount" type="fixed">
+      <parent link="deck"/>
+      <child link="${prefix}_baseplate"/>
+      <origin xyz="${sign * truck_x} 0 ${-deck_half_thickness}" rpy="0 0 ${(1 - sign) * pi / 2}"/>
+    </joint>
+
+    <link name="${prefix}_baseplate">
+      <visual name="housing">
+        <geometry><mesh filename="package://skateboard_sim/meshes/baseplate.stl"/></geometry>
+        <material name="aluminium_clear"/>
+      </visual>
+      <visual name="motor">
+        <geometry><mesh filename="package://skateboard_sim/meshes/motor.stl"/></geometry>
+        <material name="motor_grey"/>
+      </visual>
+      <visual name="battery">
+        <geometry><mesh filename="package://skateboard_sim/meshes/battery.stl"/></geometry>
+        <material name="battery_blue"/>
+      </visual>
+      <visual name="driver">
+        <geometry><mesh filename="package://skateboard_sim/meshes/driver.stl"/></geometry>
+        <material name="pcb_green"/>
+      </visual>
+      <visual name="kingpin">
+        <geometry><mesh filename="package://skateboard_sim/meshes/kingpin.stl"/></geometry>
+        <material name="steel"/>
+      </visual>
+      <visual name="bolts">
+        <geometry><mesh filename="package://skateboard_sim/meshes/bolts.stl"/></geometry>
+        <material name="black"/>
+      </visual>
+      <collision name="plate_and_pod">
+        <origin xyz="-0.015 -0.006 -0.012" rpy="0 0 0"/>
+        <geometry><box size="0.10 0.058 0.024"/></geometry>
+      </collision>
+      <xacro:baseplate_inertial/>
+    </link>
+
+    <joint name="${prefix}_hanger_joint" type="fixed">
+      <parent link="${prefix}_baseplate"/>
+      <child link="${prefix}_hanger"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+    <link name="${prefix}_hanger">
+      <visual name="hanger_axle">
+        <geometry><mesh filename="package://skateboard_sim/meshes/hanger.stl"/></geometry>
+        <material name="aluminium"/>
+      </visual>
+      <visual name="bushings">
+        <geometry><mesh filename="package://skateboard_sim/meshes/bushings.stl"/></geometry>
+        <material name="bushing_orange"/>
+      </visual>
+      <visual name="speed_rings">
+        <geometry><mesh filename="package://skateboard_sim/meshes/speed_rings.stl"/></geometry>
+        <material name="steel"/>
+      </visual>
+      <collision name="hanger_body">
+        <origin xyz="0 0 ${-axle_drop + 0.006}" rpy="0 0 0"/>
+        <geometry><box size="0.024 0.139 0.030"/></geometry>
+      </collision>
+      <xacro:hanger_inertial/>
+    </link>
+
+    <xacro:wheel prefix="${prefix}" side="${pos_side}" y="${wheel_y}"/>
+    <xacro:wheel prefix="${prefix}" side="${neg_side}" y="${-wheel_y}"/>
+  </xacro:macro>
+
+  <!-- 52 x 32 mm wheel with two 608 bearings and a spacer; spins freely about the axle -->
+  <xacro:macro name="wheel" params="prefix side y">
+    <joint name="${prefix}_wheel_${side}_joint" type="continuous">
+      <parent link="${prefix}_hanger"/>
+      <child link="${prefix}_wheel_${side}"/>
+      <origin xyz="0 ${y} ${-axle_drop}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="1.0e-5" friction="0.0"/>
+    </joint>
+    <link name="${prefix}_wheel_${side}">
+      <visual name="urethane">
+        <geometry><mesh filename="package://skateboard_sim/meshes/wheel.stl"/></geometry>
+        <material name="urethane"/>
+      </visual>
+      <visual name="bearings">
+        <geometry><mesh filename="package://skateboard_sim/meshes/bearings.stl"/></geometry>
+        <material name="steel"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi / 2} 0 0"/>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+      </collision>
+      <xacro:wheel_inertial/>
+    </link>
+  </xacro:macro>
+</robot>

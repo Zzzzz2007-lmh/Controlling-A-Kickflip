@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!-- Gazebo (Harmonic / gz-sim) extensions: ros2_control plugin and the IMU sensor. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(find skateboard_sim)/config/controllers.yaml</parameters>
+    </plugin>
+  </gazebo>
+
+  <!-- IMU at the deck centre (needs the gz::sim::systems::Imu system in the world, see worlds/flip_world.sdf).
+       Noise roughly matches a good MEMS IMU (gyro 0.003 rad/s, accel 0.02 m/s^2 white noise). -->
+  <gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <update_rate>1000</update_rate>
+      <visualize>false</visualize>
+      <topic>imu</topic>
+      <gz_frame_id>imu_link</gz_frame_id>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0</mean><stddev>0.003</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>0.003</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>0.003</stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0</mean><stddev>0.02</stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>0.02</stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>0.02</stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+    </sensor>
+  </gazebo>
+</robot>

@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!--
+  Active-mass skateboard (cross layout, 50/50 weight split), 2.30 kg.
+
+  Link tree (root = deck, free-floating in Gazebo):
+    deck ─┬─ imu_link                                   (fixed)
+          ├─ front_baseplate ── front_hanger ─┬─ front_wheel_left   (continuous)
+          │   (motor + battery pod)            └─ front_wheel_right  (continuous)
+          ├─ rear_baseplate  ── rear_hanger  ─┬─ rear_wheel_right   (continuous)
+          │   (motor + battery pod)            └─ rear_wheel_left    (continuous)
+          ├─ roll_weight_left   (revolute about the concave's centre of curvature, ACTUATED)
+          ├─ roll_weight_right  (mimic of roll_weight_left, multiplier -1)
+          ├─ yaw_weight_front   (prismatic along x, ACTUATED)
+          └─ yaw_weight_rear    (mimic of yaw_weight_front, multiplier 1)
+
+  Masses and inertias come from urdf/generated_properties.xacro (tools/generate_model.py).
+  Args:
+    use_gazebo  true  -> add ros2_control + Gazebo plugins/sensors; false -> plain model for RViz
+-->
+<robot name="skateboard" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="use_gazebo" default="true"/>
+
+  <xacro:include filename="$(find skateboard_sim)/urdf/generated_properties.xacro"/>
+  <xacro:include filename="$(find skateboard_sim)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find skateboard_sim)/urdf/deck.xacro"/>
+  <xacro:include filename="$(find skateboard_sim)/urdf/truck.xacro"/>
+  <xacro:include filename="$(find skateboard_sim)/urdf/weights.xacro"/>
+
+  <xacro:deck/>
+  <!-- the rear truck is the same part turned around: its motor drives the yaw pair, the front one the roll pair -->
+  <xacro:truck prefix="front" sign="1"  pos_side="left"  neg_side="right"/>
+  <xacro:truck prefix="rear"  sign="-1" pos_side="right" neg_side="left"/>
+  <xacro:weights/>
+
+  <xacro:if value="$(arg use_gazebo)">
+    <xacro:include filename="$(find skateboard_sim)/urdf/ros2_control.xacro"/>
+    <xacro:include filename="$(find skateboard_sim)/urdf/gazebo.xacro"/>
+  </xacro:if>
+</robot>

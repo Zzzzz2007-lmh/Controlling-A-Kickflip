@@ -1,0 +1,35 @@
+# ros2_control controllers for the skateboard (loaded by the gz_ros2_control plugin in urdf/gazebo.xacro).
+#
+# weight_controller is the two motors. It tracks a position + velocity trajectory per pair and outputs an
+# EFFORT (rope force), i.e. effort = p * (position error) + d * (velocity error): the same PD-with-velocity-
+# feed-forward motor model as the MuJoCo design study, clamped to the joint effort limit (15 N per weight).
+#   yaw pair  (prismatic):  p = 10 000 N/m,      d = 65 N s/m      (per weight)
+#   roll pair (on the arc): p = 10 000 * R^2,    d = 65 * R^2      with R = 0.4765 m  -> torque units
+controller_manager:
+  ros__parameters:
+    update_rate: 1000  # Hz, one update per 1 ms physics step
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    weight_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+weight_controller:
+  ros__parameters:
+    joints:
+      - roll_weight_left_joint
+      - yaw_weight_front_joint
+    command_interfaces:
+      - effort
+    state_interfaces:
+      - position
+      - velocity
+    allow_partial_joints_goal: true
+    allow_nonzero_velocity_at_trajectory_end: true
+    gains:
+      roll_weight_left_joint: {p: 4540.0, i: 0.0, d: 29.6}   # gains doubled with the 225 g blocks
+      yaw_weight_front_joint: {p: 20000.0, i: 0.0, d: 130.0}
+    constraints:
+      goal_time: 0.0
+      stopped_velocity_tolerance: 0.0

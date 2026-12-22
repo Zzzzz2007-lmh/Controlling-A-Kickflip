@@ -1,0 +1,24 @@
+# Nominal tre flip, starting when the feet leave the board (tools/tre_flip.py --solve, MuJoCo,
+# weights parked). Deck axes: x nose, y left, z up; pitch + = nose up; angles in deg, spins in rad/s.
+# Result: 1.79 deg from flat, 1.104 flips, 0.998 shove-it turns.
+nominal:
+  wx: 23.144
+  wy: 8.1354
+  wz: 16.729
+  cvx: 0
+  cvy: 0
+  cvz: 1.62
+  roll: 0
+  pitch: 2
+  yaw: 0
+  z: 0.45
+  T: 0.33
+# 1-sigma scatter for random attempts (keys ending in _rel are relative)
+sigma:
+  wx_rel: 0.06
+  wy: 0.8
+  wz_rel: 0.08
+  cvz: 0.15
+  pitch: 3.0
+  roll: 2.0
+  T: 0.015

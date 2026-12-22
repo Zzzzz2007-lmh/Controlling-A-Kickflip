@@ -1,0 +1,38 @@
+# ros_gz_bridge topics for the pop world (pop.launch.py)
+- ros_topic_name: /clock
+  gz_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: gz.msgs.Clock
+  direction: GZ_TO_ROS
+- ros_topic_name: /imu
+  gz_topic_name: /imu
+  ros_type_name: sensor_msgs/msg/Imu
+  gz_type_name: gz.msgs.IMU
+  direction: GZ_TO_ROS
+# attempt commands: "key=value ..." (see src/pop_flick_system.cpp)
+- ros_topic_name: /pop_flick/attempt
+  gz_topic_name: /pop_flick/attempt
+  ros_type_name: std_msgs/msg/String
+  gz_type_name: gz.msgs.StringMsg
+  direction: ROS_TO_GZ
+- ros_topic_name: /pop_flick/events
+  gz_topic_name: /pop_flick/events
+  ros_type_name: std_msgs/msg/String
+  gz_type_name: gz.msgs.StringMsg
+  direction: GZ_TO_ROS
+# ground truth, 1 kHz: deck pose; twist = CoM velocity + deck angular velocity, both in the world frame
+- ros_topic_name: /pop_flick/truth
+  gz_topic_name: /pop_flick/truth
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: gz.msgs.Odometry
+  direction: GZ_TO_ROS
+- ros_topic_name: /pop_flick/foot
+  gz_topic_name: /pop_flick/foot
+  ros_type_name: geometry_msgs/msg/WrenchStamped
+  gz_type_name: gz.msgs.Wrench
+  direction: GZ_TO_ROS
+- ros_topic_name: /pop_flick/foot_pose
+  gz_topic_name: /pop_flick/foot_pose
+  ros_type_name: geometry_msgs/msg/PoseStamped
+  gz_type_name: gz.msgs.Pose
+  direction: GZ_TO_ROS

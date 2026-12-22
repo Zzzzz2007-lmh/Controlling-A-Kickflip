@@ -1,0 +1,14 @@
+# Normal scatter for random attempts: ros2 run skateboard_sim run_attempt.py --random N
+# base: the flick the attempts scatter around (a name in config/flick_solutions.yaml)
+# sigma: 1-sigma of each input. Keys ending in _rel are relative (0.07 = 7 %), the others are absolute.
+base: best
+sigma:
+  v0: 0.25        # pop speed, m/s
+  w0: 0.5         # pop pitch rate, rad/s
+  delay: 0.010    # pop -> flick, s
+  T: 0.015        # catch time, s
+  vh_rel: 0.07    # foot horizontal speed
+  vz_rel: 0.07    # foot vertical speed
+  theta: 4.0      # foot angle, deg
+  xs: 0.01        # flick start, m
+  ys: 0.01

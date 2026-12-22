@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<!--
+  Deck: 8.0" x 31.5" popsicle, 14" wheelbase, 11 mm hollow composite shell.
+    - concave: circular, R = 476.5 mm, full depth to |x| = 180 mm, faded out by 255 mm
+    - kicks: flat to |x| = 255 mm, 70 mm radius into a straight 20 deg kick, both ends
+    - inside: 1.5 mm top skin, 1.0 mm bottom skin, hollow channels for the roll pair (across the centre)
+      and the yaw pair (along the centreline, between the truck bolts), drive-pulley pockets and a
+      rope conduit along the right edge; 20 x 20 mm IMU board in the centre of the cross
+  The visual is the real shape; collisions are three boxes (flat section + two kicks) to keep contacts cheap.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:macro name="deck">
+    <link name="deck">
+      <visual name="shell">
+        <geometry><mesh filename="package://skateboard_sim/meshes/deck_shell.stl"/></geometry>
+        <material name="deck_composite"/>
+      </visual>
+      <visual name="rails">
+        <geometry><mesh filename="package://skateboard_sim/meshes/rails.stl"/></geometry>
+        <material name="steel"/>
+      </visual>
+      <visual name="ropes">
+        <geometry><mesh filename="package://skateboard_sim/meshes/ropes.stl"/></geometry>
+        <material name="rope_orange"/>
+      </visual>
+      <visual name="pulleys">
+        <geometry><mesh filename="package://skateboard_sim/meshes/pulleys.stl"/></geometry>
+        <material name="pulley_white"/>
+      </visual>
+      <visual name="inserts">
+        <geometry><mesh filename="package://skateboard_sim/meshes/inserts.stl"/></geometry>
+        <material name="brass"/>
+      </visual>
+
+      <collision name="flat">
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><box size="${2 * kick_start} 0.2032 ${2 * deck_half_thickness}"/></geometry>
+      </collision>
+      <collision name="nose_kick">
+        <origin xyz="${kick_cx} 0 ${kick_cz}" rpy="0 ${-kick_angle} 0"/>
+        <geometry><box size="${kick_len} 0.17 ${2 * deck_half_thickness}"/></geometry>
+      </collision>
+      <collision name="tail_kick">
+        <origin xyz="${-kick_cx} 0 ${kick_cz}" rpy="0 ${kick_angle} 0"/>
+        <geometry><box size="${kick_len} 0.17 ${2 * deck_half_thickness}"/></geometry>
+      </collision>
+
+      <xacro:deck_inertial/>
+    </link>
+
+    <link name="imu_link">
+      <visual>
+        <geometry><mesh filename="package://skateboard_sim/meshes/imu.stl"/></geometry>
+        <material name="imu_yellow"/>
+      </visual>
+      <xacro:imu_inertial/>
+    </link>
+    <joint name="imu_joint" type="fixed">
+      <parent link="deck"/>
+      <child link="imu_link"/>
+      <origin xyz="0 0 ${imu_z}" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+</robot>
